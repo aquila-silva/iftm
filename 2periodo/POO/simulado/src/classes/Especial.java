@@ -5,28 +5,39 @@ public class Especial {
     private float limite;
     private int tempo;
 
-    public Especial(){}
+    public Especial() {
+        this(0.0f, 0);
+    }
 
-    public Especial(float limite, int tempo){
+    public Especial(float limite, int tempo) {
+        if (!Float.isFinite(limite) || limite < 0.0f) {
+            throw new IllegalArgumentException("limite inválido");
+        }
+        if (tempo < 0) {
+            throw new IllegalArgumentException("tempo inválido");
+        }
         this.limite = limite;
         this.tempo = tempo;
     }
 
-    public float defineTaxacao(float saldo){
+    public float getLimite() {
+        return limite;
+    }
 
-        if(tempo < 12)
+    public int getTempo() {
+        return tempo;
+    }
+
+    public float defineTaxacao(float saldo) {
+        if (!Float.isFinite(saldo)) {
+            throw new IllegalArgumentException("saldo inválido");
+        }
+        if (tempo < 12) {
             return 0.002f;
-        else if(tempo >= 12 && tempo <= 23 && saldo <= 0)
-            return 0.02f;
-        else if(tempo >= 12 && tempo <= 23 && saldo > 0)
-            return 0.015f;
-        else if(tempo >= 23 && saldo <= 0 )
-            return 0.015f;
-        else if(tempo >23 && saldo > 0)
-            return 0.01f;
-        else
-            throw new IllegalArgumentException("não foi possível definir a taxa");
-    }  
-    
-    
+        }
+        if (tempo <= 23) {
+            return saldo <= 0.0f ? 0.02f : 0.015f;
+        }
+        return saldo <= 0.0f ? 0.015f : 0.01f;
+    }
 }

@@ -5,14 +5,16 @@ public class Movimento {
     private String data;
     private Conta conta;
     private String historico;
-    private Float valor;
+    private float valor;
     private int operacao;
     private float saldoAnterior;
+    private float saldoPosterior;
+    private boolean realizado;
 
-    private final static int sacar = 0;
-    private final static int depositar = 1;
-
-    public Movimento(String data, Conta conta, String historico, Float valor, int operacao){
+    public Movimento(String data, Conta conta, String historico, float valor, int operacao){
+        if (data == null || historico == null || conta == null) {
+            throw new IllegalArgumentException("data, conta e histórico são obrigatórios");
+        }
         this.data = data;
         this.conta = conta;
         this.historico = historico;
@@ -22,26 +24,57 @@ public class Movimento {
 
     public boolean movimentar(){
         saldoAnterior = conta.getSaldo();
-        if(operacao == sacar){
-            if(conta.movimentar(valor, operacao))
-                return true;    
-            else
-                return false;
+        realizado = conta.movimentar(valor, operacao);
+        if (realizado) {
+            saldoPosterior = conta.getSaldo();
         }
-        return false;
+        return realizado;
     }
 
     public boolean movimentar(Especial especial){
-        saldoAnterior = conta.getSaldo();
-
-        if(operacao == sacar){
-            if(conta.movimentar(valor, operacao, especial))
-                return true;
-            else
-                return false;
+        if (especial == null) {
+            throw new IllegalArgumentException("conta especial não informada");
         }
-        return false;
+        saldoAnterior = conta.getSaldo();
+        realizado = conta.movimentar(valor, operacao, especial);
+        if (realizado) {
+            saldoPosterior = conta.getSaldo();
+        }
+        return realizado;
     }
 
+    void estornar() {
+        if (realizado) {
+            conta.restaurarSaldo(saldoAnterior);
+            realizado = false;
+        }
+    }
 
+    public String getData() {
+        return data;
+    }
+
+    public Conta getConta() {
+        return conta;
+    }
+
+    public String getHistorico() {
+        return historico;
+    }
+
+    public float getValor() {
+        return valor;
+    }
+
+    public int getOperacao() {
+        return operacao;
+    }
+
+    public float getSaldoAnterior() {
+        return saldoAnterior;
+    }
+
+    public float getSaldoPosterior() {
+        return saldoPosterior;
+    }
 }
